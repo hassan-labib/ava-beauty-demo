@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة إدارة آفا · نسخة تجريبية</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1d1a17;--soft:#6b625d;--cream:#f8f3ec;--white:#fff;--line:rgba(29,26,23,.1);--rose:#b56a5b;--rose-deep:#8f4b3f;--green:#2f7d5b;--gold:#b08d57}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Almarai',system-ui,sans-serif;background:#f3ece2;color:var(--ink);line-height:1.7}
+  a{color:inherit;text-decoration:none}
+  .shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+  aside{background:var(--ink);color:#f8f3ec;padding:26px 20px;display:flex;flex-direction:column;gap:26px}
+  aside .brand{font-weight:800;letter-spacing:.2em;font-size:1.1rem}
+  aside .brand small{display:block;font-size:.6rem;letter-spacing:.18em;opacity:.6;margin-top:4px}
+  nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;font-size:.92rem;opacity:.72;cursor:pointer}
+  nav a:hover{background:rgba(255,255,255,.07);opacity:1}
+  nav a.on{background:rgba(181,106,91,.22);opacity:1;font-weight:700}
+  aside .foot{margin-top:auto;font-size:.72rem;opacity:.55;line-height:1.6}
+  main{padding:26px clamp(16px,3vw,40px) 50px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+  .top h1{font-size:1.4rem;margin:0}
+  .top p{margin:2px 0 0;font-size:.82rem;color:var(--soft)}
+  .chip{background:rgba(181,106,91,.14);color:var(--rose-deep);border-radius:999px;padding:6px 14px;font-size:.75rem;font-weight:700}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h4{margin:0 0 6px;font-size:.75rem;color:var(--soft);font-weight:700;letter-spacing:.04em}
+  .card b{font-size:1.7rem;font-weight:800;display:block;line-height:1.2}
+  .card span{font-size:.75rem;color:var(--green);font-weight:700}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+  .panel h3{margin:0 0 4px;font-size:1rem}
+  .panel p.sub{margin:0 0 16px;font-size:.8rem;color:var(--soft)}
+  table{width:100%;border-collapse:collapse;font-size:.86rem}
+  th{text-align:right;font-size:.72rem;color:var(--soft);font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line)}
+  td{padding:11px 6px;border-bottom:1px solid rgba(29,26,23,.06)}
+  .tag{font-size:.7rem;padding:3px 10px;border-radius:999px;font-weight:700;white-space:nowrap}
+  .tag.ok{background:rgba(47,125,91,.12);color:var(--green)}
+  .tag.wait{background:rgba(176,141,87,.16);color:#8a6a35}
+  .tag.done{background:rgba(29,26,23,.07);color:var(--soft)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(29,26,23,.06)}
+  .row:last-child{border:0}
+  .row .name{font-weight:700;font-size:.9rem}
+  .row .meta{font-size:.75rem;color:var(--soft)}
+  .sw{position:relative;width:42px;height:24px;border-radius:999px;background:#d9d2c8;cursor:pointer;transition:.25s;flex:none}
+  .sw::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .sw.on{background:var(--green)}
+  .sw.on::after{right:21px}
+  .edit{display:flex;gap:8px;align-items:center}
+  input[type=text],input[type=number]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-family:inherit;font-size:.85rem;background:#fbf8f4;width:100%}
+  .btn{border:0;border-radius:9px;padding:10px 16px;font-family:inherit;font-weight:700;font-size:.82rem;cursor:pointer;background:var(--ink);color:#f8f3ec}
+  .btn.light{background:rgba(29,26,23,.06);color:var(--ink)}
+  .note{background:rgba(181,106,91,.09);border:1px dashed rgba(181,106,91,.4);border-radius:12px;padding:14px 16px;font-size:.8rem;color:#6d3c33}
+  .two{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+  @media(max-width:900px){.shell{grid-template-columns:1fr}aside{flex-direction:row;align-items:center;overflow:auto}aside nav{display:flex;gap:6px}aside .foot{display:none}.cards{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">AVA<small>لوحة الإدارة · تجريبي</small></div>
+    <nav>
+      <a class="on" data-v="overview">نظرة عامة</a>
+      <a data-v="bookings">الحجوزات</a>
+      <a data-v="services">الخدمات</a>
+      <a data-v="settings">الإعدادات</a>
+    </nav>
+    <div class="foot">نسخة تجريبية تعمل على المتصفح.<br>النسخة الحقيقية بتحفظ على سيرفر<br>وبتوصلك إشعار واتساب بكل حجز.</div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <h1 id="vtitle">نظرة عامة</h1>
+        <p>صاحب المكان بيشوف كل حاجة من هنا، ويعدّل من غير ما يكلّم حد.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="chip">آفا · الدقي</span>
+        <a class="btn light" href="index.html">فتح الموقع</a>
+      </div>
+    </div>
+
+    <!-- overview -->
+    <div id="v-overview">
+      <div class="cards">
+        <div class="card"><h4>حجوزات النهاردة</h4><b>٧</b><span>+٢ عن إمبارح</span></div>
+        <div class="card"><h4>حجوزات الأسبوع</h4><b>٣٢</b><span>+٩ عن الأسبوع اللي فات</span></div>
+        <div class="card"><h4>الأكثر طلبًا</h4><b style="font-size:1.05rem">العناية بالبشرة</b><span>١١ حجز</span></div>
+        <div class="card"><h4>تقييم جوجل</h4><b>٤٫٨</b><span>١٤٨ تقييم</span></div>
+      </div>
+
+      <div class="panel">
+        <h3>أقرب حجوزات</h3>
+        <p class="sub">أسماء وأرقام تجريبية للتوضيح بس.</p>
+        <table>
+          <thead><tr><th>العميلة</th><th>الخدمة</th><th>الموعد</th><th>الحالة</th></tr></thead>
+          <tbody>
+            <tr><td>منة ع.</td><td>هيدرافيشل</td><td>اليوم ٤:٣٠ م</td><td><span class="tag ok">مؤكد</span></td></tr>
+            <tr><td>سارة م.</td><td>ليزر</td><td>اليوم ٦:٠٠ م</td><td><span class="tag ok">مؤكد</span></td></tr>
+            <tr><td>دعاء ح.</td><td>مانيكير وجل</td><td>اليوم ٧:٣٠ م</td><td><span class="tag wait">مستني تأكيد</span></td></tr>
+            <tr><td>ندى ف.</td><td>مساج استرخائي</td><td>بكرة ١٢:٠٠ م</td><td><span class="tag wait">مستني تأكيد</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        اللي بتشوفه هنا عيّنة تصميم للوحة الإدارة. النسخة اللي بتتسلّم بتبقى مربوطة بقاعدة بيانات، وبتوصلك رسالة واتساب أو إيميل مع كل حجز جديد.
+      </div>
+    </div>
+
+    <!-- bookings -->
+    <div id="v-bookings" hidden>
+      <div class="panel">
+        <h3>كل الحجوزات</h3>
+        <p class="sub">اضغطي على الحالة عشان تتغيّر: مستني ← مؤكد ← تم.</p>
+        <table>
+          <thead><tr><th>العميلة</th><th>الخدمة</th><th>الموعد</th><th>الرقم</th><th>الحالة</th></tr></thead>
+          <tbody id="brows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- services -->
+    <div id="v-services" hidden>
+      <div class="panel">
+        <h3>الخدمات الظاهرة على الموقع</h3>
+        <p class="sub">أي تغيير هنا بيتحفظ في المتصفح في النسخة التجريبية.</p>
+        <div id="slist"></div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <input type="text" id="newsvc" placeholder="خدمة جديدة (مثال: تركيب رموش)">
+          <button class="btn" id="addsvc">إضافة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- settings -->
+    <div id="v-settings" hidden>
+      <div class="two">
+        <div class="panel">
+          <h3>بيانات المكان</h3>
+          <p class="sub">اللي بيظهر في الفوتر وصفحة المكان.</p>
+          <div style="display:grid;gap:10px">
+            <div><label style="font-size:.75rem;color:#6b625d">الاسم</label><input type="text" value="آفا بيوتي سنتر آند سبا"></div>
+            <div><label style="font-size:.75rem;color:#6b625d">التليفون / واتساب</label><input type="text" value="01025597114"></div>
+            <div><label style="font-size:.75rem;color:#6b625d">العنوان</label><input type="text" value="٦٧ شارع جامعة الدول العربية، الدقي، الجيزة"></div>
+            <div><label style="font-size:.75rem;color:#6b625d">المواعيد</label><input type="text" value="يوميًا ١٠:٠٠ ص – ١:٠٠ ص"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>إشعارات</h3>
+          <p class="sub">النسخة التجريبية مش بتبعت حاجة.</p>
+          <div class="row"><div><div class="name">واتساب لكل حجز</div><div class="meta">رسالة على رقم المكان</div></div><div class="sw on"></div></div>
+          <div class="row"><div><div class="name">إيميل يومي</div><div class="meta">ملخص الحجوزات ٩ الصبح</div></div><div class="sw"></div></div>
+          <div class="row"><div><div class="name">إخفاء الموقع من جوجل</div><div class="meta">الموقع مش هيظهر في نتايج البحث</div></div><div class="sw"></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const titles = {overview:'نظرة عامة', bookings:'الحجوزات', services:'الخدمات', settings:'الإعدادات'};
+  const views = ['overview','bookings','services','settings'];
+  document.querySelectorAll('nav a').forEach(a=>{
+    a.addEventListener('click', ()=>{
+      document.querySelectorAll('nav a').forEach(x=>x.classList.remove('on'));
+      a.classList.add('on');
+      const v = a.dataset.v;
+      views.forEach(id=>document.getElementById('v-'+id).hidden = (id!==v));
+      document.getElementById('vtitle').textContent = titles[v];
+    });
+  });
+  document.querySelectorAll('.sw').forEach(s=>s.addEventListener('click', ()=>s.classList.toggle('on')));
+
+  // bookings
+  const bookings = [
+    ['منة ع.','هيدرافيشل','اليوم ٤:٣٠ م','0100 000 0001','مؤكد'],
+    ['سارة م.','ليزر','اليوم ٦:٠٠ م','0100 000 0002','مؤكد'],
+    ['دعاء ح.','مانيكير وجل','اليوم ٧:٣٠ م','0100 000 0003','مستني تأكيد'],
+    ['ندى ف.','مساج استرخائي','بكرة ١٢:٠٠ م','0100 000 0004','مستني تأكيد'],
+    ['هبة ص.','صبغة وعلاج','بكرة ٣:٠٠ م','0100 000 0005','تم']
+  ];
+  const cls = s => s==='مؤكد'?'ok':(s==='تم'?'done':'wait');
+  const next = s => s==='مستني تأكيد'?'مؤكد':(s==='مؤكد'?'تم':'مستني تأكيد');
+  const brows = document.getElementById('brows');
+  function renderBookings(){
+    brows.innerHTML = bookings.map((b,i)=>`<tr><td>${b[0]}</td><td>${b[1]}</td><td>${b[2]}</td><td>${b[3]}</td>
+      <td><span class="tag ${cls(b[4])}" data-i="${i}" style="cursor:pointer">${b[4]}</span></td></tr>`).join('');
+    brows.querySelectorAll('.tag').forEach(t=>t.addEventListener('click',()=>{
+      const i = +t.dataset.i; bookings[i][4] = next(bookings[i][4]); renderBookings();
+    }));
+  }
+  renderBookings();
+
+  // services with localStorage
+  const key = 'ava_services_demo';
+  const base = ['العناية بالبشرة','الليزر وإزالة الشعر','الشعر','الأظافر','المكياج','المساج والسبا'];
+  let svcs = JSON.parse(localStorage.getItem(key) || 'null') || base.map(n=>({n,on:true}));
+  const slist = document.getElementById('slist');
+  function renderSvc(){
+    slist.innerHTML = svcs.map((s,i)=>`<div class="row"><div><div class="name">${s.n}</div><div class="meta">${s.on?'ظاهرة على الموقع':'مخفية'}</div></div><div class="sw ${s.on?'on':''}" data-i="${i}"></div></div>`).join('');
+    slist.querySelectorAll('.sw').forEach(sw=>sw.addEventListener('click',()=>{
+      const i=+sw.dataset.i; svcs[i].on = !svcs[i].on; save(); renderSvc();
+    }));
+  }
+  function save(){ localStorage.setItem(key, JSON.stringify(svcs)); }
+  document.getElementById('addsvc').addEventListener('click', ()=>{
+    const v = document.getElementById('newsvc').value.trim();
+    if(!v) return;
+    svcs.push({n:v,on:true}); document.getElementById('newsvc').value=''; save(); renderSvc();
+  });
+  renderSvc();
+</script>
+</body>
+</html>
