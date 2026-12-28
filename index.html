@@ -28,7 +28,7 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0;background:var(--cream);color:var(--ink);
+    margin:0;padding-top:34px;background:var(--cream);color:var(--ink);
     font-family:'Almarai',system-ui,sans-serif;font-weight:400;line-height:1.85;
     -webkit-font-smoothing:antialiased;overflow-x:hidden;
   }
@@ -48,8 +48,9 @@
   .eyebrow::before{content:"";width:34px;height:1px;background:var(--gold);display:inline-block}
 
   /* ---------- header ---------- */
+  .samplebar{position:fixed;top:0;inset-inline:0;z-index:70;background:var(--rose-deep);color:#fff;font-size:.74rem;text-align:center;padding:7px 12px}
   header{
-    position:fixed;inset-inline:0;top:0;z-index:40;
+    position:fixed;inset-inline:0;top:34px;z-index:40;
     transition:background .35s ease, box-shadow .35s ease, padding .35s ease;
     padding:18px 0;
   }
@@ -218,6 +219,16 @@
   .legal{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:20px;font-size:.78rem;color:rgba(248,243,236,.5)}
   .legal a{text-decoration:underline;text-underline-offset:3px}
 
+  /* mobile menu */
+  .mnav{
+    position:fixed;inset:0;z-index:60;background:rgba(29,26,23,.96);color:var(--cream);
+    display:none;flex-direction:column;justify-content:center;padding:40px var(--pad);gap:6px;
+  }
+  .mnav.open{display:flex}
+  .mnav a{font-family:'Amiri',serif;font-size:1.7rem;padding:12px 0;border-bottom:1px solid rgba(248,243,236,.14)}
+  .mnav .close{position:absolute;top:22px;inset-inline-end:22px;background:none;border:0;color:var(--cream);font-size:1.6rem;cursor:pointer}
+  .mnav .cta{margin-top:26px;border:0}
+
   /* floating whatsapp */
   .fab{
     position:fixed;inset-inline-start:20px;bottom:20px;z-index:45;display:none;
@@ -241,7 +252,8 @@
     .links{display:none}
     .burger{display:block}
     .nav .btn-dark{display:none}
-    .fab{display:inline-flex}
+    .mnav{display:none}
+    .fab.show{display:inline-flex}
     .foot-grid{grid-template-columns:1fr}
     .srv{grid-template-columns:44px 1fr}
     .srv .arrow{display:none}
@@ -253,6 +265,8 @@
 </style>
 </head>
 <body>
+
+<div class="samplebar">عينة تصميم غير رسمية أُعدّت لآفا بيوتي سنتر · النصوص والصور قابلة للتعديل · بيانات التقييم والعنوان والمواعيد من صفحة المحل على جوجل</div>
 
 <header id="hdr">
   <div class="wrap nav">
@@ -568,7 +582,17 @@
   </div>
 </footer>
 
-<a class="fab" href="https://wa.me/201025597114" target="_blank" rel="noopener">
+<nav class="mnav" id="mnav">
+  <button class="close" id="mclose" aria-label="إغلاق">×</button>
+  <a href="#about">عن آفا</a>
+  <a href="#services">الخدمات</a>
+  <a href="#gallery">الصور</a>
+  <a href="#book">احجزي موعد</a>
+  <a href="#visit">المكان</a>
+  <a class="btn btn-dark cta" href="https://wa.me/201025597114" target="_blank" rel="noopener">احجزي على واتساب</a>
+</nav>
+
+<a class="fab" id="fab" href="https://wa.me/201025597114" target="_blank" rel="noopener">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
   احجزي واتساب
 </a>
@@ -603,12 +627,15 @@
     window.open('https://wa.me/201025597114?text=' + encodeURIComponent(msg), '_blank');
   });
 
-  // mobile menu (simple jump list)
-  document.getElementById('burger').addEventListener('click', ()=>{
-    const go = prompt('روحي لأي قسم: 1 الخدمات، 2 الصور، 3 المكان');
-    const map = {'1':'#services','2':'#gallery','3':'#visit'};
-    if(map[go]) document.querySelector(map[go]).scrollIntoView({behavior:'smooth'});
-  });
+  // mobile menu
+  const mnav = document.getElementById('mnav');
+  document.getElementById('burger').addEventListener('click', ()=> mnav.classList.add('open'));
+  document.getElementById('mclose').addEventListener('click', ()=> mnav.classList.remove('open'));
+  mnav.querySelectorAll('a').forEach(a=>a.addEventListener('click', ()=> mnav.classList.remove('open')));
+
+  // floating button appears after the hero
+  const fab = document.getElementById('fab');
+  window.addEventListener('scroll', ()=>{ fab.classList.toggle('show', window.scrollY > 620); }, {passive:true});
 </script>
 </body>
 </html>
